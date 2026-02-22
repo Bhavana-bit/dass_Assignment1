@@ -1,0 +1,137 @@
+.organizer-event-detail-card {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.organizer-event-detail-card .back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #667eea;
+  text-decoration: none;
+}
+
+.organizer-event-detail-card h1 {
+  margin: 0 0 8px 0;
+  color: #333;
+}
+
+.event-status-badge {
+  display: inline-block;
+  background: #e8ecff;
+  color: #4a5fc1;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.organizer-event-detail-card .description {
+  color: #555;
+  margin: 12px 0;
+}
+
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+
+.analytics-block {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+}
+
+.analytics-block h2 {
+  margin: 0 0 12px 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.analytics-block p {
+  margin: 8px 0;
+  color: #444;
+}
+
+.participants-section {
+  margin-top: 28px;
+}
+
+.participants-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.participants-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.participants-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.participants-actions input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  font-size: 0.9rem;
+}
+
+.btn-export {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: #667eea;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-export:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.participants-table-wrapper {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.participants-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.participants-table th,
+.participants-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.participants-table th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #555;
+}
+
+.no-participants-msg {
+  margin-top: 8px;
+  color: #777;
+  font-style: italic;
+}
+
+.mt-20 { margin-top: 20px; }

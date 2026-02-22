@@ -1,0 +1,18 @@
+### REGISTER (do this once)
+POST http://localhost:5000/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser@iiit.ac.in",
+  "password": "test123",
+  "participanttype": "IIIT"
+}
+
+### LOGIN
+POST http://localhost:5000/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@iiit.ac.in",
+  "password": "test123"
+}

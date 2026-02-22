@@ -1,0 +1,187 @@
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.event-record-card {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--light);
+}
+
+.event-record-card h3 {
+  margin-top: 0;
+  color: var(--primary-dark);
+}
+
+.event-record-card p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* Enhanced event card styling */
+.event-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 10px;
+}
+
+.event-card-header h3 {
+  margin: 0;
+  flex: 1;
+  font-size: 18px;
+}
+
+.event-type-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+  white-space: nowrap;
+}
+
+.event-type-badge.normal {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.event-type-badge.merch {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.event-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.detail-row .label {
+  font-weight: bold;
+  color: var(--primary-dark);
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.detail-row .value {
+  color: var(--dark);
+  flex: 1;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 12px;
+  display: inline-block;
+}
+
+.status-badge.active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-badge.used {
+  background: #cfe2ff;
+  color: #084298;
+}
+
+.status-badge.cancelled {
+  background: #f8d7da;
+  color: #842029;
+}
+
+.status-badge.pending {
+  background: #fff3cd;
+  color: #664d03;
+}
+
+.ticket-id-clickable {
+  color: var(--primary);
+  font-family: monospace;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color 0.3s;
+}
+
+.ticket-id-clickable:hover {
+  color: var(--primary-dark);
+}
+
+.ticket-id-clickable .hint {
+  font-size: 12px;
+  font-weight: normal;
+  color: #999;
+  text-decoration: none;
+  margin-left: 5px;
+}
+
+.ticket-id {
+  color: var(--primary);
+  font-family: monospace;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 10px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  color: var(--dark);
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.tab-btn:hover {
+  background: var(--light);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: white;
+}
+
+.tab-content {
+  padding: 10px 0;
+}
+
+.upcoming-event-card {
+  border-left: 4px solid var(--primary);
+}
+
+.history-record-card {
+  border-left: 4px solid #f39c12;
+}
+
+.section-subtitle {
+  color: #666;
+  font-size: 13px;
+  margin-top: -10px;
+  margin-bottom: 15px;
+}

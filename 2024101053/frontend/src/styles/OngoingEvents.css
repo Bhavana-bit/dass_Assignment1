@@ -1,0 +1,60 @@
+.ongoing-card {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ongoing-card h1 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.loading-state,
+.empty-state {
+  color: #666;
+  margin: 20px 0;
+}
+
+.ongoing-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ongoing-item {
+  margin-bottom: 8px;
+}
+
+.ongoing-link {
+  display: block;
+  padding: 14px 18px;
+  background: #f0f4ff;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #333;
+  border-left: 4px solid #667eea;
+}
+
+.ongoing-link:hover {
+  background: #e8ecff;
+}
+
+.ongoing-link .meta {
+  display: block;
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 4px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 24px;
+  color: #667eea;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.mt-20 { margin-top: 20px; }

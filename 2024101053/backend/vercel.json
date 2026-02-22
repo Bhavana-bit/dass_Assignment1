@@ -1,0 +1,16 @@
+{
+  "buildCommand": "echo 'Frontend is static HTML/CSS/JS - no build needed'",
+  "outputDirectory": "backend",
+  "public": true,
+  "framework": "html",
+  "regions": ["sfo1"],
+  "env": {
+    "VITE_API_URL": "@api_url"
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/dashboard.html"
+    }
+  ]
+}

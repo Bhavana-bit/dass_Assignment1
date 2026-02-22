@@ -1,0 +1,36 @@
+.section { margin-top: 24px; }
+.section h2 { font-size: 1.3rem; color: #333; margin-bottom: 8px; }
+.section-subtitle { color: #666; font-size: 0.9rem; margin-bottom: 16px; }
+.user-profile { padding: 16px 0; }
+.user-profile p { margin: 8px 0; font-size: 0.95rem; }
+.user-profile .label { font-weight: 600; color: #555; margin-right: 8px; }
+.role-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; color: white; font-weight: 600; font-size: 0.85rem; margin-bottom: 16px; }
+.tabs { display: flex; gap: 0; border-bottom: 2px solid #eee; margin-bottom: 16px; }
+.tab-btn { padding: 10px 20px; border: none; background: none; cursor: pointer; font-size: 0.9rem; color: #666; border-bottom: 3px solid transparent; transition: all 0.2s; }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.tab-btn:hover { color: var(--primary); }
+.events-list { display: flex; flex-direction: column; gap: 12px; }
+.event-record-card { background: #f8f9fa; border-radius: 10px; padding: 16px; border-left: 4px solid var(--primary); }
+.upcoming-event-card { border-left-color: #27ae60; }
+.history-record-card { border-left-color: #667eea; }
+.event-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.event-card-header h3 { font-size: 1.1rem; color: #333; margin: 0; }
+.event-type-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; }
+.event-type-badge.normal { background: #667eea; }
+.event-type-badge.merch { background: #f093fb; }
+.event-card-body { display: flex; flex-direction: column; gap: 6px; }
+.detail-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.detail-row .label { font-weight: 600; color: #555; min-width: 120px; }
+.detail-row .value { color: #333; }
+.status-badge { padding: 2px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; }
+.status-badge.active { background: #d4edda; color: #155724; }
+.status-badge.used { background: #cce5ff; color: #004085; }
+.status-badge.cancelled { background: #f8d7da; color: #721c24; }
+.ticket-id-clickable { color: var(--primary); cursor: pointer; font-family: monospace; font-size: 0.85rem; }
+.ticket-id-clickable:hover { text-decoration: underline; }
+.hint { font-size: 0.75rem; color: #999; }
+.action-buttons { display: flex; gap: 10px; margin-top: 12px; }
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+.modal-content { background: white; border-radius: 12px; padding: 24px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; }
+.modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+.link-text { color: var(--primary); cursor: pointer; text-decoration: underline; }

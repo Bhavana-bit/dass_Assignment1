@@ -1,0 +1,9 @@
+Frontend URL: <YOUR_FRONTEND_PRODUCTION_URL_HERE>
+Backend Base API URL: <YOUR_BACKEND_BASE_API_URL_HERE>
+MongoDB Atlas Connection String: <YOUR_MONGODB_ATLAS_URI_HERE>
+
+Notes:
+- Deploy the frontend as static hosting (e.g. Vercel/Netlify).
+- Deploy the backend to managed Node hosting (e.g. Render/Railway/Fly/Heroku) using the API base URL above.
+- Configure MongoDB Atlas using the connection string and environment variables on the backend host.
+

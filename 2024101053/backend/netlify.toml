@@ -1,0 +1,18 @@
+[build]
+publish = "backend"
+command = "echo 'Frontend ready for deployment'"
+
+[[redirects]]
+from = "/*"
+to = "/dashboard.html"
+status = 200
+
+[[headers]]
+for = "/*"
+[headers.values]
+Cache-Control = "public, max-age=3600"
+
+[[headers]]
+for = "/*.html"
+[headers.values]
+Cache-Control = "public, max-age=0, must-revalidate"
