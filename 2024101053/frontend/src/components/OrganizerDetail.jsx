@@ -54,6 +54,11 @@ const OrganizerDetail = () => {
   };
 
   if (loading) return <Container><Card className="mt-20 text-center"><p>Loading...</p></Card></Container>;
+  const eventTypeLabel = (type) => {
+    if (type === 'MERCH') return 'Merchandise';
+    if (type === 'HACKATHON') return 'Hackathon';
+    return 'Normal';
+  };
 
   return (
     <Container>
@@ -83,7 +88,7 @@ const OrganizerDetail = () => {
                       <h3>{ev.name}</h3>
                       <p>{ev.description}</p>
                       <div className="event-meta-detail">
-                        <span>{ev.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}</span>
+                        <span>{eventTypeLabel(ev.eventType)}</span>
                         <span>{ev.startDate ? new Date(ev.startDate).toLocaleDateString() : 'TBD'}</span>
                         {ev.registrationFee > 0 && <span>Rs.{ev.registrationFee}</span>}
                       </div>
@@ -101,7 +106,7 @@ const OrganizerDetail = () => {
                     <div key={ev._id} className="event-item-detail past">
                       <h3>{ev.name}</h3>
                       <div className="event-meta-detail">
-                        <span>{ev.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}</span>
+                        <span>{eventTypeLabel(ev.eventType)}</span>
                         <span>{ev.startDate ? new Date(ev.startDate).toLocaleDateString() : 'TBD'}</span>
                         <span className="status-past">{ev.status || 'Past'}</span>
                       </div>

@@ -14,7 +14,7 @@ const merchandisePurchaseSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'PAID', 'DELIVERED', 'CANCELLED'],
+      enum: ['PENDING_APPROVAL', 'SUCCESSFUL', 'REJECTED', 'PAID', 'DELIVERED', 'CANCELLED'],
       default: 'PENDING_APPROVAL'
     },
     receiptId: { type: String, unique: true, required: true },

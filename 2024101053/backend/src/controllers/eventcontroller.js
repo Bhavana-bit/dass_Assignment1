@@ -34,29 +34,110 @@ const postToDiscordWebhook = async (webhookUrl, eventData, organizerName) => {
   }
 };
 
+const validateEventForPublish = (event) => {
+  if (!event.name || !event.name.trim()) return "Event name is required before publishing";
+  if (!event.description || !event.description.trim()) return "Event description is required before publishing";
+  if (!event.registrationDeadline) return "Registration deadline is required before publishing";
+  if (!event.startDate) return "Start date is required before publishing";
+  if (!event.endDate) return "End date is required before publishing";
+  if (new Date(event.endDate) < new Date(event.startDate)) {
+    return "End date must be after start date";
+  }
+  if (new Date(event.registrationDeadline) > new Date(event.startDate)) {
+    return "Registration deadline must be before event start date";
+  }
+  if (!event.registrationLimit || Number(event.registrationLimit) < 1) {
+    return "Registration limit must be at least 1";
+  }
+
+  if (event.eventType === "NORMAL" && Array.isArray(event.customFields)) {
+    const invalidField = event.customFields.find(
+      (field) =>
+        !field.fieldId ||
+        !field.fieldName ||
+        !field.fieldType ||
+        ((field.fieldType === "dropdown" || field.fieldType === "checkbox") &&
+          (!Array.isArray(field.options) || field.options.length === 0))
+    );
+    if (invalidField) return "Custom form fields are incomplete";
+  }
+
+  if (event.eventType === "MERCH") {
+    if (!Array.isArray(event.merchandiseItems) || event.merchandiseItems.length === 0) {
+      return "At least one merchandise item is required before publishing";
+    }
+    const invalidItem = event.merchandiseItems.find(
+      (item) => !item.name || Number(item.price) < 0 || Number(item.stock) < 0
+    );
+    if (invalidItem) return "Merchandise items must have valid name, price, and stock";
+  }
+
+  if (event.eventType === "HACKATHON") {
+    if (!event.teamMinSize || !event.teamMaxSize || event.teamMinSize > event.teamMaxSize) {
+      return "Hackathon team size configuration is invalid";
+    }
+  }
+
+  return null;
+};
+
 exports.createEvent = async (req, res) => {
   try {
     if (req.user.role !== "organizer") {
       return res.status(403).json({ message: "Only organizers can create events" });
     }
-    const { name, description, registrationDeadline, startDate, endDate, registrationLimit, registrationFee, tags, eventType, eligibility, status, customFields, merchandiseItems } = req.body;
+    const {
+      name,
+      description,
+      registrationDeadline,
+      startDate,
+      endDate,
+      registrationLimit,
+      registrationFee,
+      tags,
+      eventType,
+      eligibility,
+      status,
+      customFields,
+      merchandiseItems,
+      teamMinSize,
+      teamMaxSize
+    } = req.body;
+
+    const requestedStatus = status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
     const event = new Event({
-      name, description, registrationDeadline, startDate, endDate,
+      name,
+      description,
+      registrationDeadline,
+      startDate,
+      endDate,
       registrationLimit: registrationLimit || 100,
       registrationFee: registrationFee || 0,
       tags: tags || [],
       eventType: eventType || "NORMAL",
       eligibility: eligibility || "ALL",
-      status: status || "DRAFT",
+      status: requestedStatus,
       organizer: req.user._id,
       customFields: customFields || [],
-      merchandiseItems: eventType === 'MERCH' ? merchandiseItems || [] : []
+      merchandiseItems: eventType === "MERCH" ? merchandiseItems || [] : [],
+      teamMinSize: eventType === "HACKATHON" ? Number(teamMinSize) || 2 : 2,
+      teamMaxSize: eventType === "HACKATHON" ? Number(teamMaxSize) || 4 : 4
     });
+
+    if (requestedStatus === "PUBLISHED") {
+      const publishError = validateEventForPublish(event);
+      if (publishError) {
+        return res.status(400).json({ message: publishError });
+      }
+    }
+
     await event.save();
-    if (status === "PUBLISHED") {
+
+    if (requestedStatus === "PUBLISHED") {
       const organizer = await User.findById(req.user._id);
       await postToDiscordWebhook(organizer.discordWebhook, event, organizer.organizerName || organizer.email);
     }
+
     res.status(201).json({ message: "Event created successfully", event });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -75,8 +156,25 @@ exports.updateEvent = async (req, res) => {
     }
 
     if (event.status === "DRAFT") {
-      const { name, description, registrationDeadline, startDate, endDate, registrationLimit, registrationFee, tags, eventType, eligibility, status, customFields, merchandiseItems } = req.body;
-      const wasPublishing = status === "PUBLISHED" && event.status === "DRAFT";
+      const {
+        name,
+        description,
+        registrationDeadline,
+        startDate,
+        endDate,
+        registrationLimit,
+        registrationFee,
+        tags,
+        eventType,
+        eligibility,
+        status,
+        customFields,
+        merchandiseItems,
+        teamMinSize,
+        teamMaxSize
+      } = req.body;
+
+      const willPublish = status === "PUBLISHED";
       if (name !== undefined) event.name = name;
       if (description !== undefined) event.description = description;
       if (registrationDeadline !== undefined) event.registrationDeadline = registrationDeadline;
@@ -90,12 +188,26 @@ exports.updateEvent = async (req, res) => {
       if (customFields !== undefined) event.customFields = customFields;
       if (eventType === "MERCH" && Array.isArray(merchandiseItems)) {
         event.merchandiseItems = merchandiseItems;
+      } else if (eventType && eventType !== "MERCH") {
+        event.merchandiseItems = [];
+      }
+      if (eventType === "HACKATHON") {
+        if (teamMinSize !== undefined) event.teamMinSize = Number(teamMinSize) || event.teamMinSize;
+        if (teamMaxSize !== undefined) event.teamMaxSize = Number(teamMaxSize) || event.teamMaxSize;
       }
       if (status && ["DRAFT", "PUBLISHED"].includes(status)) {
         event.status = status;
       }
+
+      if (willPublish) {
+        const publishError = validateEventForPublish(event);
+        if (publishError) {
+          return res.status(400).json({ message: publishError });
+        }
+      }
+
       await event.save();
-      if (wasPublishing) {
+      if (willPublish) {
         const organizer = await User.findById(req.user._id);
         await postToDiscordWebhook(organizer.discordWebhook, event, organizer.organizerName || organizer.email);
       }
@@ -113,8 +225,6 @@ exports.updateEvent = async (req, res) => {
       }
       if (status === "CLOSED") {
         event.status = "CLOSED";
-      } else if (status === "ONGOING") {
-        event.status = "ONGOING";
       }
       await event.save();
     } else if (["ONGOING", "COMPLETED"].includes(event.status)) {
@@ -193,6 +303,7 @@ exports.getAllEvents = async (req, res) => {
       .sort((a, b) => (b.registrationCount || 0) - (a.registrationCount || 0))
       .slice(0, 5);
 
+    let recommendations = [];
     if (user && (Array.isArray(user.interests) || Array.isArray(user.followingOrganizers))) {
       const interests = Array.isArray(user.interests) ? user.interests.map(i => i.toString().toLowerCase()) : [];
       const following = Array.isArray(user.followingOrganizers) ? user.followingOrganizers.map(f => f.toString()) : [];
@@ -210,11 +321,23 @@ exports.getAllEvents = async (req, res) => {
         if ((b._score || 0) !== (a._score || 0)) return (b._score || 0) - (a._score || 0);
         return new Date(b.createdAt) - new Date(a.createdAt);
       });
+      recommendations = events.filter((ev) => (ev._score || 0) > 0).slice(0, 6);
     } else {
       events.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
 
-    res.json({ events, trending });
+    events = events.map((ev) => {
+      const copy = { ...ev };
+      delete copy._score;
+      return copy;
+    });
+    recommendations = recommendations.map((ev) => {
+      const copy = { ...ev };
+      delete copy._score;
+      return copy;
+    });
+
+    res.json({ events, trending, recommendations });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -231,6 +354,9 @@ exports.registerForEvent = async (req, res) => {
 
     const event = await Event.findById(eventId);
     if (!event) return res.status(404).json({ message: "Event not found" });
+    if (event.eventType === "HACKATHON") {
+      return res.status(400).json({ message: "Hackathon events require team registration. Use the Team Dashboard." });
+    }
     if (new Date() > event.registrationDeadline) return res.status(400).json({ message: "Registration deadline has passed" });
     if (event.registrationCount >= event.registrationLimit) return res.status(400).json({ message: "Event registration limit reached" });
 
@@ -397,7 +523,11 @@ exports.updateMerchandisePurchaseStatus = async (req, res) => {
       return res.status(403).json({ message: "Unauthorized" });
     }
 
-    if (status === 'APPROVED' && purchase.status === 'PENDING_APPROVAL') {
+    if (!["APPROVED", "SUCCESSFUL", "REJECTED", "DELIVERED", "CANCELLED"].includes(status)) {
+      return res.status(400).json({ message: "Invalid order status" });
+    }
+
+    if (["APPROVED", "SUCCESSFUL"].includes(status) && purchase.status === "PENDING_APPROVAL") {
       const merchItem = event.merchandiseItems.find(i => i.name === purchase.merchandiseItem.name);
       if (!merchItem || merchItem.stock < purchase.merchandiseItem.quantity) {
         return res.status(400).json({ message: "Insufficient stock to approve this order" });
@@ -406,13 +536,11 @@ exports.updateMerchandisePurchaseStatus = async (req, res) => {
       merchItem.stock -= purchase.merchandiseItem.quantity;
       merchItem.sold += purchase.merchandiseItem.quantity;
       event.totalMerchandiseRevenue += purchase.merchandiseItem.totalPrice;
-      event.registrationCount += 1;
-      await event.save();
 
       const ticketId = generateTicketId(event._id, purchase.participant._id);
       const qrCode = generateQRCode(ticketId, purchase.participant.email, event.name);
 
-      purchase.status = 'APPROVED';
+      purchase.status = "SUCCESSFUL";
       purchase.qrCode = qrCode;
       purchase.approvedAt = new Date();
       purchase.approvedBy = req.user._id;
@@ -435,22 +563,61 @@ exports.updateMerchandisePurchaseStatus = async (req, res) => {
       });
       await ticket.save();
 
-      sendMerchandisePurchaseConfirmation(purchase, purchase.participant.email, event, ticket).catch(err =>
-        console.error('Email sending failed:', err.message)
+      // Keep merchandise purchases aligned with participation history and analytics records.
+      const existingRegistration = await Registration.findOne({
+        event: event._id,
+        participant: purchase.participant._id
+      });
+      if (!existingRegistration) {
+        event.registrationCount += 1;
+        await Registration.create({
+          participant: purchase.participant._id,
+          event: event._id,
+          ticketId,
+          status: "REGISTERED"
+        });
+      }
+      await event.save();
+
+      const emailResult = await sendMerchandisePurchaseConfirmation(
+        purchase,
+        purchase.participant.email,
+        event,
+        ticket
+      );
+      console.log(
+        `[order:${purchase._id}] status=SUCCESSFUL ticket=${ticketId} emailDelivered=${!!emailResult?.delivered}`
       );
 
-      return res.json({ message: "Order approved! QR ticket generated and email sent.", purchase, ticket: { ticketId, qrCode } });
+      return res.json({
+        message: emailResult?.delivered
+          ? "Order successful. Stock decremented, QR ticket generated, and confirmation email sent."
+          : "Order successful. Stock decremented and QR ticket generated. Email could not be delivered with current SMTP settings.",
+        purchase,
+        ticket: { ticketId, qrCode },
+        emailDelivered: !!emailResult?.delivered
+      });
 
-    } else if (status === 'REJECTED' && purchase.status === 'PENDING_APPROVAL') {
-      purchase.status = 'REJECTED';
-      purchase.rejectionReason = rejectionReason || 'Payment proof not valid';
+    } else if (status === "REJECTED" && purchase.status === "PENDING_APPROVAL") {
+      purchase.status = "REJECTED";
+      purchase.rejectionReason = rejectionReason || "Payment proof not valid";
+      purchase.qrCode = undefined;
       await purchase.save();
       return res.json({ message: "Order rejected", purchase });
-    } else {
-      purchase.status = status;
+    } else if (status === "DELIVERED" && purchase.status === "SUCCESSFUL") {
+      purchase.status = "DELIVERED";
+      purchase.deliveryDetails = {
+        ...(purchase.deliveryDetails || {}),
+        deliveredAt: new Date(),
+        deliveredBy: req.user.email || "Organizer"
+      };
       await purchase.save();
-      return res.json({ message: "Status updated", purchase });
+      return res.json({ message: "Order marked as delivered", purchase });
     }
+
+    return res.status(400).json({
+      message: `Invalid transition from ${purchase.status} to ${status}`
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -478,14 +645,35 @@ exports.getOrganizerMerchandiseOrders = async (req, res) => {
 exports.getParticipationHistory = async (req, res) => {
   try {
     const userId = req.user._id;
-    const tickets = await Ticket.find({ participant: userId })
+    const [tickets, registrations] = await Promise.all([
+      Ticket.find({ participant: userId })
       .populate({
         path: "event",
         select: "name description startDate endDate status eventType organizer",
         populate: { path: "organizer", select: "organizerName email" }
       })
-      .sort({ registrationDate: -1 });
-    res.json(tickets);
+      .sort({ registrationDate: -1 }),
+      Registration.find({ participant: userId }).select("ticketId teamId teamName status").lean()
+    ]);
+
+    const regByTicketId = new Map(
+      registrations
+        .filter((r) => r.ticketId)
+        .map((r) => [r.ticketId, r])
+    );
+
+    const enriched = tickets.map((ticketDoc) => {
+      const ticket = ticketDoc.toObject ? ticketDoc.toObject() : ticketDoc;
+      const reg = regByTicketId.get(ticket.ticketId);
+      return {
+        ...ticket,
+        teamId: reg?.teamId || null,
+        teamName: reg?.teamName || "",
+        participationStatus: reg?.status || "REGISTERED"
+      };
+    });
+
+    res.json(enriched);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -626,7 +814,7 @@ exports.getOrganizerEventDetails = async (req, res) => {
         registeredAt: reg.registeredAt,
         ticketId: reg.ticketId || '',
         payment: 'Completed',
-        team: null,
+        team: reg.teamName || null,
         attended: false
       }))
     });
@@ -653,7 +841,7 @@ exports.getEventParticipants = async (req, res) => {
       email: reg.participant.email,
       registrationDate: reg.registeredAt ? reg.registeredAt.toISOString().split('T')[0] : '',
       payment: 'Completed',
-      team: 'N/A',
+      team: reg.teamName || 'N/A',
       attendance: 'Pending'
     }));
     res.json({ participants });

@@ -121,22 +121,37 @@ const OrganizerEventDetail = () => {
 
   const filteredOrders = orders.filter((o) => {
     if (orderFilter === 'ALL') return true;
+    if (orderFilter === 'SUCCESSFUL' && o.status === 'APPROVED') return true;
     return o.status === orderFilter;
   });
 
-  if (loading) return <Container><Card className="organizer-event-detail-card mt-20"><p>Loading...</p></Card></Container>;
-  if (error && !data?.event) return <Container><Card className="organizer-event-detail-card mt-20">{error && <Alert type="error" message={error} />}<Link to="/organizer">Back to Dashboard</Link></Card></Container>;
+  const orderStatusLabel = (status) => {
+    if (status === 'PENDING_APPROVAL') return 'Pending Approval';
+    if (status === 'APPROVED') return 'Successful';
+    if (status === 'SUCCESSFUL') return 'Successful';
+    if (status === 'DELIVERED') return 'Delivered';
+    if (status === 'REJECTED') return 'Rejected';
+    return status;
+  };
+
+  if (loading) return <Container className="wide"><Card className="organizer-event-detail-card mt-20"><p>Loading...</p></Card></Container>;
+  if (error && !data?.event) return <Container className="wide"><Card className="organizer-event-detail-card mt-20">{error && <Alert type="error" message={error} />}<Link to="/organizer">Back to Dashboard</Link></Card></Container>;
 
   const { event, analytics } = data;
+  const eventTypeLabel = (type) => {
+    if (type === 'MERCH') return 'Merchandise';
+    if (type === 'HACKATHON') return 'Hackathon';
+    return 'Normal';
+  };
   const statusActions = {
     DRAFT: [{ label: 'Publish', status: 'PUBLISHED', color: '#27ae60' }],
-    PUBLISHED: [{ label: 'Close Registrations', status: 'CLOSED', color: '#e74c3c' }, { label: 'Mark Ongoing', status: 'ONGOING', color: '#f39c12' }],
+    PUBLISHED: [{ label: 'Close Registrations', status: 'CLOSED', color: '#e74c3c' }],
     ONGOING: [{ label: 'Mark Completed', status: 'COMPLETED', color: '#3498db' }, { label: 'Close', status: 'CLOSED', color: '#e74c3c' }],
     COMPLETED: [{ label: 'Close', status: 'CLOSED', color: '#e74c3c' }]
   };
 
   return (
-    <Container>
+    <Container className="wide">
       <Card className="organizer-event-detail-card mt-20">
         <Link to="/organizer" className="back-link">Back to Dashboard</Link>
         {error && <Alert type="error" message={error} />}
@@ -147,7 +162,7 @@ const OrganizerEventDetail = () => {
         {event.description && <p className="description">{event.description}</p>}
 
         <div className="event-meta">
-          <span>Type: {event.type === 'MERCH' ? 'Merchandise' : 'Normal'}</span>
+          <span>Type: {eventTypeLabel(event.type)}</span>
           <span>Eligibility: {event.eligibility || 'ALL'}</span>
           <span>Fee: {event.registrationFee ? `Rs.${event.registrationFee}` : 'Free'}</span>
           <span>Deadline: {formatDateTime(event.registrationDeadline)}</span>
@@ -234,7 +249,8 @@ const OrganizerEventDetail = () => {
                 <select value={orderFilter} onChange={(e) => setOrderFilter(e.target.value)}>
                   <option value="ALL">All</option>
                   <option value="PENDING_APPROVAL">Pending Approval</option>
-                  <option value="APPROVED">Approved</option>
+                  <option value="SUCCESSFUL">Successful</option>
+                  <option value="DELIVERED">Delivered</option>
                   <option value="REJECTED">Rejected</option>
                 </select>
               </div>
@@ -268,14 +284,16 @@ const OrganizerEventDetail = () => {
                             <a href={o.paymentProofUrl} target="_blank" rel="noreferrer">View Proof</a>
                           ) : 'N/A'}
                         </td>
-                        <td>{o.status}</td>
+                        <td>{orderStatusLabel(o.status)}</td>
                         <td>{formatDateTime(o.createdAt)}</td>
                         <td>
                           {o.status === 'PENDING_APPROVAL' ? (
                             <div style={{ display: 'flex', gap: '8px' }}>
-                              <button onClick={() => handleOrderStatus(o._id, 'APPROVED')} style={{ padding: '6px 10px', background: '#27ae60', color: '#fff', border: 'none', borderRadius: '4px' }}>Approve</button>
+                              <button onClick={() => handleOrderStatus(o._id, 'SUCCESSFUL')} style={{ padding: '6px 10px', background: '#27ae60', color: '#fff', border: 'none', borderRadius: '4px' }}>Approve</button>
                               <button onClick={() => handleOrderStatus(o._id, 'REJECTED')} style={{ padding: '6px 10px', background: '#e74c3c', color: '#fff', border: 'none', borderRadius: '4px' }}>Reject</button>
                             </div>
+                          ) : o.status === 'SUCCESSFUL' ? (
+                            <button onClick={() => handleOrderStatus(o._id, 'DELIVERED')} style={{ padding: '6px 10px', background: '#2b8a3e', color: '#fff', border: 'none', borderRadius: '4px' }}>Mark Delivered</button>
                           ) : (
                             <span style={{ color: '#888' }}>Processed</span>
                           )}

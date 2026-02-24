@@ -33,7 +33,7 @@ app.use("/auth", authRoutes);
 app.use("/events", eventRoutes);
 
 app.get("/", (req, res) => {
-  res.send("Backend running successfully 🚀");
+  res.send("Backend running successfully ");
 });
 
 // Return consistent JSON for oversized payloads (e.g. large payment-proof images)

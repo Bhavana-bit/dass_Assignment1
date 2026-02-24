@@ -11,7 +11,7 @@ const CreateEvent = () => {
   const [form, setForm] = useState({
     name: '', description: '', registrationDeadline: '', startDate: '', endDate: '',
     registrationLimit: 100, registrationFee: 0, eventType: 'NORMAL', eligibility: 'ALL',
-    status: 'DRAFT', tags: '', teamMinSize: 2, teamMaxSize: 4
+    tags: '', teamMinSize: 2, teamMaxSize: 4
   });
   const [customFields, setCustomFields] = useState([]);
   const [merchandiseItems, setMerchandiseItems] = useState([]);
@@ -56,7 +56,7 @@ const CreateEvent = () => {
         registrationFee: form.registrationFee || 0,
         eventType: form.eventType || 'NORMAL',
         eligibility: form.eligibility || 'ALL',
-        status: form.status || 'DRAFT',
+        status: 'DRAFT',
         tags: form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
         teamMinSize: form.eventType === 'HACKATHON' ? Number(form.teamMinSize) || 2 : undefined,
         teamMaxSize: form.eventType === 'HACKATHON' ? Number(form.teamMaxSize) || 4 : undefined,
@@ -81,7 +81,7 @@ const CreateEvent = () => {
   };
 
   return (
-    <Container>
+    <Container className="wide">
       <Card className="create-event-card mt-20">
         <h1>Create Event</h1>
         {error && <Alert type="error" message={error} />}
@@ -112,13 +112,8 @@ const CreateEvent = () => {
             </div>
           </div>
           <div className="form-row two-cols">
-            <div>
-              <label>Status</label>
-              <select name="status" value={form.status} onChange={handleChange}>
-                <option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option>
-              </select>
-            </div>
             <div><label>Tags (comma separated)</label><input name="tags" value={form.tags} onChange={handleChange} placeholder="e.g. Programming, AI, Workshop" /></div>
+            <div className="draft-note">New events are created as <strong>DRAFT</strong>. Publish from the event detail page after final edits.</div>
           </div>
 
           {form.eventType === 'HACKATHON' && (

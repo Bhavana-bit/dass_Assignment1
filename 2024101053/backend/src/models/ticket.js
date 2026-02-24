@@ -29,7 +29,7 @@ const ticketSchema = new mongoose.Schema(
     },
     eventType: {
       type: String,
-      enum: ["NORMAL", "MERCH"],
+      enum: ["NORMAL", "MERCH", "HACKATHON"],
       default: "NORMAL"
     },
     eventName: String,

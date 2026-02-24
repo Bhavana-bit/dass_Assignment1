@@ -7,6 +7,7 @@ const Events = () => {
   const [events, setEvents] = useState([]);
   const [filteredEvents, setFilteredEvents] = useState([]);
   const [trendingEvents, setTrendingEvents] = useState([]);
+  const [recommendedEvents, setRecommendedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEventType, setSelectedEventType] = useState("all");
@@ -39,6 +40,7 @@ const Events = () => {
       setEvents(eventsList);
       setFilteredEvents(eventsList);
       setTrendingEvents(data.trending || []);
+      setRecommendedEvents(data.recommendations || []);
       setError("");
     } catch (err) {
       setError("Failed to load events");
@@ -130,6 +132,15 @@ const Events = () => {
     if (file.size > 5 * 1024 * 1024) { alert("File too large. Max 5MB."); return; }
     const reader = new FileReader();
     reader.onload = () => setPaymentProof(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleCustomFileUpload = (fieldId, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCustomFieldResponses((prev) => ({ ...prev, [fieldId]: reader.result }));
+    };
     reader.readAsDataURL(file);
   };
 
@@ -230,7 +241,7 @@ const Events = () => {
         <div className="filter-group">
           <label>Event Type:</label>
           <div className="filter-buttons">
-            {[["all", "All Events"], ["normal", "Normal"], ["merch", "Merchandise"]].map(([val, lbl]) => (
+            {[["all", "All Events"], ["normal", "Normal"], ["hackathon", "Hackathon"], ["merch", "Merchandise"]].map(([val, lbl]) => (
               <button key={val} className={`filter-btn ${selectedEventType === val ? "active" : ""}`} onClick={() => setSelectedEventType(val)}>{lbl}</button>
             ))}
           </div>
@@ -282,11 +293,35 @@ const Events = () => {
         </div>
       )}
 
+      {noFiltersActive && recommendedEvents.length > 0 && (
+        <div className="trending-section">
+          <h2>Recommended For You</h2>
+          <div className="events-grid">
+            {recommendedEvents.map((event) => (
+              <div key={event._id} className="event-card recommended-badge">
+                <div className="event-type-badge" style={{ backgroundColor: getTypeColor(event.eventType) }}>{getTypeLabel(event.eventType)}</div>
+                <div className="event-card-content">
+                  <h3 className="event-title">{event.name}</h3>
+                  <p className="event-description">{event.description}</p>
+                  <div className="event-details">
+                    <div className="detail-item"><span className="label">Date:</span><span className="value">{event.startDate ? new Date(event.startDate).toLocaleDateString() : 'TBD'}</span></div>
+                    <div className="detail-item"><span className="label">Organizer:</span><span className="value">{event.organizer?.organizerName || "Unknown"}</span></div>
+                  </div>
+                </div>
+                <div className="event-actions">
+                  <button className="btn-details" onClick={() => openEventDetail(event)}>View Details</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {filteredEvents.length === 0 ? (
         <div className="no-events"><p>No events found matching your criteria</p></div>
       ) : (
         <>
-          <h2 style={{ color: 'white', marginBottom: '16px' }}>All Events ({filteredEvents.length})</h2>
+          <h2 className="all-events-heading">All Events ({filteredEvents.length})</h2>
           <div className="events-grid">
             {filteredEvents.map((event) => (
               <div key={event._id} className="event-card">
@@ -381,6 +416,8 @@ const Events = () => {
                                 }} /> {opt}
                               </label>
                             ))}</div>
+                          ) : field.fieldType === 'file' ? (
+                            <input type="file" onChange={e => handleCustomFileUpload(field.fieldId, e.target.files?.[0])} style={{ width: '100%' }} />
                           ) : (
                             <input type={field.fieldType === 'email' ? 'email' : field.fieldType === 'phone' ? 'tel' : 'text'} value={customFieldResponses[field.fieldId] || ''} onChange={e => setCustomFieldResponses({ ...customFieldResponses, [field.fieldId]: e.target.value })} placeholder={field.fieldName} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ddd' }} />
                           )}

@@ -42,8 +42,8 @@ const Navbar = () => {
           {role === 'admin' && (
             <>
               <Link to="/admin" className="navbar-link">Dashboard</Link>
-              <Link to="/admin" className="navbar-link">Manage Clubs</Link>
-              <Link to="/admin" className="navbar-link">Password Resets</Link>
+              <Link to="/admin#manage-organizers" className="navbar-link">Manage Clubs/Organizers</Link>
+              <Link to="/admin#password-requests" className="navbar-link">Password Reset Requests</Link>
             </>
           )}
         </div>

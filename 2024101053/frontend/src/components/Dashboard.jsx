@@ -51,7 +51,7 @@ const Dashboard = () => {
 
   const getFilteredHistory = (tab) => {
     switch (tab) {
-      case 'Normal': return participationHistory.filter(t => t.eventType === 'NORMAL' && t.status !== 'CANCELLED');
+      case 'Normal': return participationHistory.filter(t => (t.eventType === 'NORMAL' || t.eventType === 'HACKATHON') && t.status !== 'CANCELLED');
       case 'Merchandise': return participationHistory.filter(t => t.eventType === 'MERCH' && t.status !== 'CANCELLED');
       case 'Completed': return participationHistory.filter(t => t.status === 'USED' || (t.event && t.event.status === 'COMPLETED'));
       case 'Cancelled/Rejected': return participationHistory.filter(t => t.status === 'CANCELLED');
@@ -60,6 +60,11 @@ const Dashboard = () => {
   };
   const filteredHistoryRecords = getFilteredHistory(activeTab);
   const roleColors = { admin: '#e74c3c', organizer: '#f39c12', participant: '#27ae60' };
+  const formatEventType = (eventType) => {
+    if (eventType === 'MERCH') return 'Merchandise';
+    if (eventType === 'HACKATHON') return 'Hackathon';
+    return 'Normal';
+  };
 
   return (
     <>
@@ -89,13 +94,14 @@ const Dashboard = () => {
                     <div className="event-card-header">
                       <h3>{ticket.event?.name || ticket.eventName}</h3>
                       <span className={`event-type-badge ${(ticket.eventType || '').toLowerCase()}`}>
-                        {ticket.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}
+                        {formatEventType(ticket.eventType)}
                       </span>
                     </div>
                     <div className="event-card-body">
                       <div className="detail-row"><span className="label">Organizer:</span><span className="value">{ticket.event?.organizer?.organizerName || 'Unknown'}</span></div>
                       <div className="detail-row"><span className="label">Schedule:</span><span className="value">{ticket.event ? new Date(ticket.event.startDate).toLocaleDateString() + ' at ' + new Date(ticket.event.startDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'TBD'}</span></div>
                       <div className="detail-row"><span className="label">Status:</span><span className={`status-badge ${(ticket.status || '').toLowerCase()}`}>{ticket.status}</span></div>
+                      {ticket.teamName && <div className="detail-row"><span className="label">Team:</span><span className="value">{ticket.teamName}</span></div>}
                       <div className="detail-row">
                         <span className="label">Ticket ID:</span>
                         <span className="ticket-id-clickable" onClick={() => viewTicket(ticket.ticketId)}>{ticket.ticketId} <span className="hint">(click for details)</span></span>
@@ -129,13 +135,14 @@ const Dashboard = () => {
                       <div className="event-card-header">
                         <h3>{ticket.event?.name || ticket.eventName}</h3>
                         <span className={`event-type-badge ${(ticket.eventType || '').toLowerCase()}`}>
-                          {ticket.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}
+                          {formatEventType(ticket.eventType)}
                         </span>
                       </div>
                       <div className="event-card-body">
-                        <div className="detail-row"><span className="label">Event Type:</span><span className="value">{ticket.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}</span></div>
+                        <div className="detail-row"><span className="label">Event Type:</span><span className="value">{formatEventType(ticket.eventType)}</span></div>
                         <div className="detail-row"><span className="label">Organizer:</span><span className="value">{ticket.event?.organizer?.organizerName || 'Unknown'}</span></div>
                         <div className="detail-row"><span className="label">Status:</span><span className={`status-badge ${(ticket.status || '').toLowerCase()}`}>{ticket.status}</span></div>
+                        {ticket.teamName && <div className="detail-row"><span className="label">Team Name:</span><span className="value">{ticket.teamName}</span></div>}
                         <div className="detail-row">
                           <span className="label">Ticket ID:</span>
                           <span className="ticket-id-clickable" onClick={() => viewTicket(ticket.ticketId)}>{ticket.ticketId} <span className="hint">(click)</span></span>
@@ -158,7 +165,7 @@ const Dashboard = () => {
             <div style={{ padding: '16px 0' }}>
               <p><strong>Ticket ID:</strong> {ticketModal.ticketId}</p>
               <p><strong>Event:</strong> {ticketModal.eventName || ticketModal.event?.name}</p>
-              <p><strong>Type:</strong> {ticketModal.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}</p>
+              <p><strong>Type:</strong> {formatEventType(ticketModal.eventType)}</p>
               <p><strong>Status:</strong> {ticketModal.status}</p>
               <p><strong>QR Code:</strong> {ticketModal.qrCode}</p>
               <p><strong>Participant:</strong> {ticketModal.participantName || ticketModal.participant?.firstName + ' ' + ticketModal.participant?.lastName}</p>

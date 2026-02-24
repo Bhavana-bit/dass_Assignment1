@@ -278,13 +278,15 @@ async function completeTeamRegistration(team, event) {
       participant: member.user,
       event: event._id,
       ticketId,
-      status: "REGISTERED"
+      status: "REGISTERED",
+      teamId: team._id,
+      teamName: team.name
     });
     await registration.save();
 
     const ticket = new Ticket({
       ticketId, event: event._id, participant: member.user, qrCode,
-      eventType: "NORMAL", eventName: event.name,
+      eventType: "HACKATHON", eventName: event.name,
       participantEmail: participant.email,
       participantName: `${participant.firstName} ${participant.lastName}`
     });

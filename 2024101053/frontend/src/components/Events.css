@@ -167,6 +167,10 @@
   border-top: 4px solid #f39c12;
 }
 
+.event-card.recommended-badge {
+  border-top: 4px solid #27ae60;
+}
+
 .event-type-badge { 
   display: inline-block; 
   padding: 6px 12px; 
@@ -511,4 +515,9 @@
   margin-bottom: 16px;
   font-weight: 600;
   text-align: center;
+}
+
+.all-events-heading {
+  color: #222;
+  margin-bottom: 16px;
 }

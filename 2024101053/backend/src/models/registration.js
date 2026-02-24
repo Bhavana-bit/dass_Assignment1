@@ -7,6 +7,8 @@ const registrationSchema = new mongoose.Schema(
     ticketId: { type: String },
     customFieldResponses: { type: Map, of: String, default: {} },
     status: { type: String, enum: ["REGISTERED", "CANCELLED", "REJECTED"], default: "REGISTERED" },
+    teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", default: null },
+    teamName: { type: String, default: "" },
     registeredAt: { type: Date, default: Date.now }
   },
   { timestamps: true }

@@ -53,6 +53,11 @@ const OrganizerDashboard = () => {
   };
 
   if (loading) return <div className="organizer-dashboard"><div className="loading-container"><p>Loading...</p></div></div>;
+  const eventTypeLabel = (type) => {
+    if (type === 'MERCH') return 'Merchandise';
+    if (type === 'HACKATHON') return 'Hackathon';
+    return 'Normal';
+  };
 
   return (
     <div className="organizer-dashboard">
@@ -82,7 +87,7 @@ const OrganizerDashboard = () => {
                   {events.map(ev => (
                     <div key={ev._id} className="event-card">
                       <h3 className="event-card-name">{ev.name}</h3>
-                      <p className="event-card-type">{ev.eventType === 'MERCH' ? 'Merchandise' : 'Normal'}</p>
+                      <p className="event-card-type">{eventTypeLabel(ev.eventType)}</p>
                       <p className={`event-card-status status-${(ev.status || '').toLowerCase()}`}>{ev.status || 'Draft'}</p>
                       <p style={{ fontSize: '0.85rem', color: '#666' }}>
                         {ev.registrationCount || 0} / {ev.registrationLimit || '?'} registered
@@ -118,7 +123,7 @@ const OrganizerDashboard = () => {
                   value={passwordResetReason}
                   onChange={(e) => setPasswordResetReason(e.target.value)}
                   placeholder="Reason for reset request"
-                  style={{ minWidth: '320px', padding: '10px', borderRadius: '6px', border: '1px solid #ddd' }}
+                  className="reset-reason-input"
                 />
                 <button className="btn btn-primary" onClick={requestPasswordReset}>Request Password Reset</button>
               </div>

@@ -20,6 +20,7 @@ const TeamDashboard = () => {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
   const [chatAttachment, setChatAttachment] = useState('');
+  const [chatAttachmentName, setChatAttachmentName] = useState('');
   const [typingUsers, setTypingUsers] = useState([]);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [unreadByTeam, setUnreadByTeam] = useState({});
@@ -29,6 +30,13 @@ const TeamDashboard = () => {
   const currentUserId = localStorage.getItem('userId');
 
   useEffect(() => { fetchData(); }, []);
+
+  useEffect(() => {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -80,6 +88,11 @@ const TeamDashboard = () => {
             }
             const senderName = `${lastExternal.sender?.firstName || ''} ${lastExternal.sender?.lastName || ''}`.trim() || lastExternal.sender?.email || 'Teammate';
             setChatToast(`New message from ${senderName}`);
+            if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+              new Notification(`Team chat: ${senderName}`, {
+                body: lastExternal.text || 'Shared an attachment'
+              });
+            }
           }
         }
         setTypingUsers(presenceRes.data.typingUsers || []);
@@ -185,11 +198,26 @@ const TeamDashboard = () => {
       setChatMessages((prev) => [...prev, m]);
       setChatInput('');
       setChatAttachment('');
+      setChatAttachmentName('');
       lastMsgRef.current = m.createdAt;
       await api.post(`/events/teams/${selectedTeam._id}/chat/typing`, { isTyping: false });
     } catch (err) {
       setErr(err.response?.data?.message || 'Failed to send message');
     }
+  };
+
+  const handleChatFileSelect = (file) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErr('Attachment too large. Max allowed is 5MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setChatAttachment(reader.result);
+      setChatAttachmentName(file.name);
+    };
+    reader.readAsDataURL(file);
   };
 
   const toggleTeamSelection = (team) => {
@@ -370,7 +398,7 @@ const TeamDashboard = () => {
                           )}
                         </div>
                         <form onSubmit={handleSendMessage}>
-                          <div style={{ display: 'grid', gap: '8px' }}>
+                          <div className="chat-input-grid">
                             <input
                               value={chatInput}
                               onChange={(e) => { setChatInput(e.target.value); handleChatTyping(); }}
@@ -381,6 +409,10 @@ const TeamDashboard = () => {
                               onChange={(e) => setChatAttachment(e.target.value)}
                               placeholder="Optional file/link URL"
                             />
+                            <div className="chat-file-row">
+                              <input type="file" onChange={(e) => handleChatFileSelect(e.target.files?.[0])} />
+                              {chatAttachmentName && <span className="chat-file-name">{chatAttachmentName}</span>}
+                            </div>
                             <button type="submit" className="btn btn-primary">Send</button>
                           </div>
                         </form>

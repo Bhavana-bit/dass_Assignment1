@@ -1,5 +1,5 @@
 .create-event-card {
-  max-width: 640px;
+  max-width: 980px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -9,8 +9,13 @@
   color: #333;
 }
 
+.create-event-form {
+  display: grid;
+  gap: 16px;
+}
+
 .create-event-form .form-row {
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
 .create-event-form label {
@@ -24,6 +29,7 @@
 .create-event-form textarea,
 .create-event-form select {
   width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid #ddd;
   border-radius: 6px;
@@ -36,10 +42,23 @@
   gap: 16px;
 }
 
+.draft-note {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px dashed #9aa7e8;
+  border-radius: 6px;
+  background: #f4f7ff;
+  color: #4a5fc1;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .create-event-form .form-actions {
   display: flex;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 8px;
 }
 
 .create-event-form .btn-primary,
@@ -81,7 +100,7 @@
 
 .custom-field-row {
   margin-top: 12px;
-  padding: 12px;
+  padding: 14px;
   border-radius: 8px;
   background: #f8f9fa;
   border-left: 3px solid #667eea;
@@ -89,7 +108,7 @@
 
 .custom-field-row .field-main {
   display: grid;
-  grid-template-columns: 2fr 1.2fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   align-items: flex-end;
 }
@@ -132,3 +151,17 @@
 }
 
 .mt-20 { margin-top: 20px; }
+
+@media (max-width: 720px) {
+  .create-event-form .two-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-field-row .field-main {
+    grid-template-columns: 1fr;
+  }
+
+  .create-event-form .form-actions {
+    flex-direction: column;
+  }
+}

@@ -35,6 +35,11 @@ const OngoingEvents = () => {
   };
 
   if (loading) return <Container><Card className="ongoing-card mt-20"><p className="loading-state">Loading...</p></Card></Container>;
+  const eventTypeLabel = (type) => {
+    if (type === 'MERCH') return 'Merchandise';
+    if (type === 'HACKATHON') return 'Hackathon';
+    return 'Normal';
+  };
 
   return (
     <Container>
@@ -47,7 +52,7 @@ const OngoingEvents = () => {
               <li key={ev._id} className="ongoing-item">
                 <Link to={`/organizer/event/${ev._id}`} className="ongoing-link">
                   <strong>{ev.name}</strong>
-                  <span className="meta">{ev.eventType === 'MERCH' ? 'Merchandise' : 'Normal'} - {ev.status}</span>
+                  <span className="meta">{eventTypeLabel(ev.eventType)} - {ev.status}</span>
                   <span className="meta">{ev.registrationCount || 0} registered</span>
                 </Link>
               </li>
