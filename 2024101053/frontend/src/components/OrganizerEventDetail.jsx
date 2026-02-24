@@ -179,18 +179,22 @@ const OrganizerEventDetail = () => {
               {action.label}
             </button>
           ))}
-          {event.status === 'PUBLISHED' && (
+          {(event.status === 'DRAFT' || event.status === 'PUBLISHED') && (
             <button onClick={() => setShowEditForm(!showEditForm)} style={{ padding: '8px 20px', background: '#667eea', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
               {showEditForm ? 'Cancel Edit' : 'Edit Event'}
             </button>
           )}
         </div>
 
-        {/* Edit Form (for PUBLISHED events) */}
-        {showEditForm && event.status === 'PUBLISHED' && (
+        {/* Edit Form (for DRAFT and PUBLISHED events) */}
+        {showEditForm && (event.status === 'DRAFT' || event.status === 'PUBLISHED') && (
           <div style={{ background: '#f8f9fa', padding: '16px', borderRadius: '8px', marginBottom: '20px' }}>
-            <h3>Edit Published Event</h3>
-            <p style={{ fontSize: '0.85rem', color: '#666', marginBottom: '12px' }}>You can update description, extend deadline, or increase limit.</p>
+            <h3>{event.status === 'DRAFT' ? 'Edit Draft Event' : 'Edit Published Event'}</h3>
+            <p style={{ fontSize: '0.85rem', color: '#666', marginBottom: '12px' }}>
+              {event.status === 'DRAFT'
+                ? 'Draft events can be edited freely before publishing.'
+                : 'You can update description, extend deadline, or increase limit.'}
+            </p>
             <div style={{ marginBottom: '12px' }}><label style={{ fontWeight: '600', display: 'block', marginBottom: '4px' }}>Description</label><textarea value={editDescription} onChange={e => setEditDescription(e.target.value)} rows={3} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ddd' }} /></div>
             <div style={{ marginBottom: '12px' }}><label style={{ fontWeight: '600', display: 'block', marginBottom: '4px' }}>Extend Deadline</label><input type="datetime-local" value={editDeadline} onChange={e => setEditDeadline(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ddd' }} /></div>
             <div style={{ marginBottom: '12px' }}><label style={{ fontWeight: '600', display: 'block', marginBottom: '4px' }}>Increase Registration Limit</label><input type="number" value={editLimit} onChange={e => setEditLimit(e.target.value)} min={event.registrationCount} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ddd' }} /></div>
